@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" type="image/png" href="backgd/backgd3.png"/>
+    <title>Memory Match: Web-Based Card</title>
+  </head>
+  <body>
+
+    <!-- Pure-CSS/HTML toggles (no JS). Reused by multiple labels below. -->
+    <input type="checkbox" id="darkModeToggle" class="theme-toggle-input" />
+    <input type="checkbox" id="proModeToggle" class="theme-toggle-input" />
+
+    <div class="app-shell">
+
+      
+      <header class="navbar">
+        <div class="nav-logo">
+          <span class="logo-mark">MM</span>
+          <span class="logo-text" data-i18n="appName">Memory Match</span>
+        </div>
+
+        <nav class="nav-links">
+          <!-- Plain page-reload links: genuinely restart the game, no JS needed -->
+          <a class="nav-link" href="./"><span class="ico ico-plus" aria-hidden="true"></span><span data-i18n="newGame">New Game</span></a>
+          <a class="nav-link" href="./"><span class="ico ico-restart" aria-hidden="true"></span><span data-i18n="restart">Restart</span></a>
+          <a class="nav-link" href="#settingsPanel"><span class="ico ico-gear" aria-hidden="true"></span><span data-i18n="settings">Settings</span></a>
+          <a class="nav-link" href="#statsModal"><span class="ico ico-bars" aria-hidden="true"></span><span data-i18n="stats">Stats</span></a>
+          <a class="nav-link" href="#howToPlayModal"><span class="ico ico-question" aria-hidden="true"></span><span data-i18n="howToPlay">How to Play</span></a>
+        </nav>
+
+        <div class="nav-actions">
+          <label class="pro-badge" for="proModeToggle">
+            <span class="ico ico-crown" aria-hidden="true"></span>
+            <span class="pro-on-label">PRO</span>
+            <span class="pro-off-label" data-i18n="goPro">Go Pro</span>
+          </label>
+          <label class="icon-toggle" for="darkModeToggle" title="Toggle dark / light">
+            <span class="moon-shape"></span>
+          </label>
+          <!-- FUNCTIONAL: wired in js/enhancements.js via the Fullscreen API (additive JS only) -->
+          <button type="button" class="icon-toggle" id="fullscreenBtn" title="Toggle fullscreen" aria-label="Toggle fullscreen">
+            <span class="expand-icon" aria-hidden="true">
+              <span class="corner corner-tl"></span>
+              <span class="corner corner-tr"></span>
+              <span class="corner corner-bl"></span>
+              <span class="corner corner-br"></span>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <!-- ======================= MAIN layout ============================ -->
+      <div class="layout">
+
+        <!-- ---------- LEFT: SETTINGS (all decorative — game has no logic for these) ---------- -->
+        <aside class="side-panel side-panel-left" id="settingsPanel">
+          <button type="button" class="panel-collapse-btn" data-panel="left" aria-label="Collapse settings">&laquo;</button>
+          <h2 class="panel-title"><span class="dot dot-teal"></span> <span data-i18n="settingsTitle">Settings</span></h2>
+
+          <!-- FUNCTIONAL: the real .select-cells-number the game logic reads -->
+          <div class="field">
+            <label data-i18n="gridSize">Grid Size</label>
+            <select name="choice" class="select-cells-number">
+              <option value="16" selected>4 x 4 (16 Cards)</option>
+              <option value="36">6 x 6 (36 Cards)</option>
+              <option value="64">8 x 8 (64 Cards)</option>
+            </select>
+          </div>
+
+          <!-- FUNCTIONAL: drives Grid Size above (additive JS, controller.js untouched) -->
+          <div class="field">
+            <label for="difficultyPreset" data-i18n="difficulty">Difficulty Preset</label>
+            <select id="difficultyPreset" class="deco-select">
+              <option value="16">Easy</option>
+              <option value="36" selected>Medium</option>
+              <option value="64">Hard</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label data-i18n="cardTheme">Card Theme</label>
+            <select class="deco-select">
+              <option selected>Icons (Colorful)</option>
+              <option>Icons (Mono)</option>
+              <option>Numbers</option>
+            </select>
+          </div>
+
+          <!-- FUNCTIONAL: swaps the card-back design (additive Css class adds ) -->
+          <div class="field">
+            <label for="cardBackSelect" data-i18n="cardBack">Card Back Design</label>
+            <select id="cardBackSelect" class="deco-select">
+              <option value="gradient" selected>Gradient (Default)</option>
+              <option value="solid">Solid</option>
+              <option value="dots">Dotted</option>
+              <option value="stripes">Striped</option>
+            </select>
+          </div>
+
+          <!-- FUNCTIONAL: scales the board/card size (additive CSS variable) -->
+          <div class="field">
+            <label for="cardSizeSlider"><span data-i18n="cardSize">Card Size</span>: <span id="cardSizeLabel">Medium</span></label>
+            <input type="range" id="cardSizeSlider" class="deco-range" min="0" max="2" step="1" value="1" />
+          </div>
+
+          <!-- FUNCTIONAL: card corner shape (additive CSS class on body) -->
+          <div class="field">
+            <label for="cardShapeSelect" data-i18n="cardShape">Card Shape</label>
+            <select id="cardShapeSelect" class="deco-select">
+              <option value="rounded" selected>Rounded</option>
+              <option value="square">Square</option>
+              <option value="pill">Pill</option>
+            </select>
+          </div>
+
+          <!-- FUNCTIONAL: sets flip/animation speed (additive CSS variable) -->
+          <div class="field">
+            <label for="animSpeedSelect" data-i18n="animSpeed">Animation Speed</label>
+            <select id="animSpeedSelect" class="deco-select">
+              <option value="0.8">Slow</option>
+              <option value="0.5" selected>Normal</option>
+              <option value="0.25">Fast</option>
+            </select>
+          </div>
+
+          <div class="field field-row">
+            <label data-i18n="timeLimit">Time Limit</label>
+            <label class="switch"><input type="checkbox" id="timeLimitOn" /><span class="slider-el"></span></label>
+          </div>
+          <div class="field">
+            <select class="deco-select deco-select-time">
+              <option>5 Minutes</option>
+              <option>3 Minutes</option>
+              <option>10 Minutes</option>
+            </select>
+          </div>
+
+          <div class="field field-row">
+            <label data-i18n="moveLimit">Move Limit</label>
+            <label class="switch"><input type="checkbox" id="moveLimitOn" /><span class="slider-el"></span></label>
+          </div>
+          <div class="field">
+            <select class="deco-select deco-select-moves">
+              <option>No Limit</option>
+              <option>20 Moves</option>
+              <option>30 Moves</option>
+            </select>
+          </div>
+
+          <div class="field field-row"><label data-i18n="showMoves">Show Moves</label>
+            <label class="switch"><input type="checkbox" checked /><span class="slider-el"></span></label>
+          </div>
+          <div class="field field-row"><label data-i18n="showTimer">Show Timer</label>
+            <label class="switch"><input type="checkbox" checked /><span class="slider-el"></span></label>
+          </div>
+          <div class="field field-row"><label data-i18n="animation">Animation</label>
+            <label class="switch"><input type="checkbox" id="animationToggle" checked /><span class="slider-el"></span></label>
+          </div>
+          <div class="field field-row"><label data-i18n="soundEffects">Sound Effects</label>
+            <label class="switch"><input type="checkbox" checked /><span class="slider-el"></span></label>
+          </div>
+          <div class="field field-row"><label data-i18n="bgMusic">Background Music</label>
+            <label class="switch"><input type="checkbox" /><span class="slider-el"></span></label>
+          </div>
+          <div class="field">
+            <input type="range" class="deco-range" min="0" max="100" value="60" />
+          </div>
+
+          <!-- FUNCTIONAL: swaps UI text via data-i18n attributes (additive JS) -->
+          <div class="field">
+            <label for="languageSelect" data-i18n="language">Language</label>
+            <select id="languageSelect" class="deco-select">
+              <option value="en" selected>English</option>
+              <option value="so">Soomaali</option>
+              <option value="ar">العربية</option>
+            </select>
+          </div>
+
+          <!-- FUNCTIONAL: larger text, high contrast, reduced motion, keyboard nav -->
+          <div class="field field-row">
+            <label for="accessibilityToggle" data-i18n="accessibility">Accessibility Mode</label>
+            <label class="switch"><input type="checkbox" id="accessibilityToggle" /><span class="slider-el"></span></label>
+          </div>
+
+          <!-- Dark Mode: this switch is REAL — it targets the same #darkModeToggle checkbox as the navbar icon -->
+          <div class="field field-row">
+            <label for="darkModeToggle" data-i18n="darkMode">Dark Mode</label>
+            <label class="switch dark-mode-mirror-switch" for="darkModeToggle">
+              <span class="fake-input-box"></span>
+              <span class="slider-el"></span>
+            </label>
+          </div>
+
+          <hr class="divider" />
+          <!-- Page reload = genuine reset, no JS needed -->
+          <a class="link-btn danger" href="./" data-i18n="resetSettings">Reset Settings</a>
+        </aside>
+
+        <!-- ---------- CENTER: BOARD ---------- -->
+        <main class="board-panel">
+
+          <!-- ============ ORIGINAL BLOCK — grid-size select moved to navbar per request ============ -->
+          <div class="container">
+
+            <div class="playground"></div>
+
+            <div class="modal">
+              <div class="modal-content">
+                <div class="trophy-shape" aria-hidden="true"><span class="trophy-star"></span></div>
+                <h2 class="modal-heading">Game Over</h2>
+                <div class="modal-time">
+                  <span> Time Spent: </span>
+                </div>
+                <h3 class="modal-text">wrong attempts: <span class="wrong">5</span></h3>
+
+                <!-- New: real score/best stats, filled in by js/enhancements.js -->
+                <div class="win-stats">
+                  <div class="win-stat-line"><span>Score</span><span id="finalScore">0</span></div>
+                  <div class="win-stat-line"><span>Best Score</span><span id="bestScoreDisplay">--</span></div>
+                  <div class="win-stat-line"><span>Best Time</span><span id="bestTimeDisplay">--:--</span></div>
+                </div>
+
+                <button class="btn modal-btn">Play Again</button>
+
+                <div class="win-actions">
+                  <button type="button" class="btn win-action-btn" id="nextDifficultyBtn">Next Difficulty</button>
+                  <button type="button" class="btn win-action-btn" id="shareScoreBtn">Share Score</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="features">
+              <div class="timer"><span>00</span>min <span>00</span>sec</div>
+              <button class="btn restart-btn">New Game</button>
+            </div>
+          </div>
+          <!-- ============ END ORIGINAL BLOCK ============ -->
+        </main>
+
+        <!-- ---------- RIGHT: GAMEPLAY / VISUALS / ABOUT (all decorative) ---------- -->
+        <aside class="side-panel side-panel-right" id="gameplayPanel">
+          <button type="button" class="panel-collapse-btn" data-panel="right" aria-label="Collapse gameplay panel">&raquo;</button>
+          <h2 class="panel-title"><span class="dot dot-purple"></span> <span data-i18n="gameplay">Gameplay</span></h2>
+
+          <div class="field field-row"><label data-i18n="allowHints">Allow Hints</label>
+            <label class="switch"><input type="checkbox" checked /><span class="slider-el"></span></label>
+          </div>
+          <div class="field">
+            <label data-i18n="hintPenalty">Hint Penalty</label>
+            <select class="deco-select"><option selected>2 Moves</option></select>
+          </div>
+          <div class="field field-row"><label data-i18n="shuffleCards">Shuffle Cards</label>
+            <label class="switch"><input type="checkbox" checked /><span class="slider-el"></span></label>
+          </div>
+          <div class="field field-row"><label data-i18n="preventImmediate">Prevent Immediate Match</label>
+            <label class="switch"><input type="checkbox" checked /><span class="slider-el"></span></label>
+          </div> 
+          <div class="field field-row"><label data-i18n="autoSave">Auto Save Progress</label>
+            <label class="switch"><input type="checkbox" checked /><span class="slider-el"></span></label>
+          </div>
+
+          <h2 class="panel-title panel-title-spaced"><span class="dot dot-purple"></span> <span data-i18n="visuals">Visuals</span></h2>
+          <div class="field"><label data-i18n="cardStyle">Card Style</label>
+            <select class="deco-select"><option selected>Rounded</option></select>
+          </div>
+          <div class="field"><label data-i18n="boardStyle">Board Style</label>
+            <select class="deco-select"><option selected>Neon Glow</option></select>
+          </div>
+          <div class="field"><label data-i18n="background">Background</label>
+            <select class="deco-select"><option selected>Dark</option></select>
+          </div>
+          <div class="field field-row"><label data-i18n="highlightMatches">Highlight Matches</label>
+            <label class="switch"><input type="checkbox" checked /><span class="slider-el"></span></label>
+          </div>
+          <div class="field field-row"><label data-i18n="confettiOnWin">Confetti on Win</label>
+            <label class="switch"><input type="checkbox" checked /><span class="slider-el"></span></label>
+          </div>
+
+          <h2 class="panel-title panel-title-spaced"><span class="dot dot-purple"></span> <span data-i18n="about">About</span></h2>
+          <div class="about-row"><span data-i18n="version">Version</span><span>1.0.0</span></div>
+          <div class="about-row">
+            <span data-i18n="mode">Mode</span>
+            <span><label for="proModeToggle" class="mode-value-toggle">
+              <span class="pro-on-label">Pro</span><span class="pro-off-label">Free</span>
+            </label></span>
+          </div>
+
+          <a class="restore-btn" href="./" data-i18n="restoreDefaults">Restore Defaults</a>
+        </aside>
+      </div>
+
+    </div>
+
+    
+
+    <div id="statsModal" class="css-modal">
+      <div class="css-modal-content stats-dashboard">
+        <a href="#" class="css-modal-close">Close</a>
+        <h2 class="css-modal-heading" data-i18n="statsTitle">Statistics</h2>
+
+        <p id="noStatsBanner" class="no-stats-banner" data-i18n="noGamesPlayedYet" style="display:none;">No games played yet</p>
+
+        <div class="stat-grid" id="statGrid">
+          <div class="stat-tile">
+            <span class="stat-tile-label" data-i18n="winRate">Win Rate</span>
+            <span class="stat-tile-value" id="statWinRate">0%</span>
+            <div class="progress-bar"><div class="progress-fill" id="statWinRateBar"></div></div>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile-label" data-i18n="bestTimeStat">Best Time</span>
+            <span class="stat-tile-value" id="statBestTime">--:--</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile-label" data-i18n="avgMoves">Average Moves</span>
+            <span class="stat-tile-value" id="statAvgMoves">0</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile-label" data-i18n="fastestMatch">Fastest Match</span>
+            <span class="stat-tile-value" id="statFastestMatch">--:--</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile-label" data-i18n="totalGames">Total Games</span>
+            <span class="stat-tile-value" id="statTotalGames">0</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile-label" data-i18n="accuracy">Accuracy</span>
+            <span class="stat-tile-value" id="statAccuracy">0%</span>
+            <div class="progress-bar"><div class="progress-fill accent-purple" id="statAccuracyBar"></div></div>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile-label" data-i18n="highestCombo">Highest Combo</span>
+            <span class="stat-tile-value" id="statHighestCombo">x0</span>
+          </div>
+        </div>
+
+        <div id="difficultyChartSection">
+          <h3 class="css-modal-subheading" data-i18n="gamesByDifficulty">Games by Difficulty</h3>
+          <div class="mini-bar-chart" id="difficultyChart"></div>
+        </div>
+
+        <h3 class="css-modal-subheading" data-i18n="localLeaderboard">Local Leaderboard</h3>
+        <ol class="leaderboard-list" id="localLeaderboardList">
+          <li class="leaderboard-empty" data-i18n="noGamesYet">No games completed yet — finish a round to appear here.</li>
+        </ol>
+
+        <h3 class="css-modal-subheading">
+          <span data-i18n="globalLeaderboard">Global Leaderboard</span>
+          <span class="badge-demo" data-i18n="demoLabel">(demo data — no backend connected)</span>
+        </h3>
+        <ol class="leaderboard-list" id="globalLeaderboardList"></ol>
+
+        <button type="button" class="restore-btn" id="clearStatsBtn" data-i18n="clearStats">Clear My Stats</button>
+      </div>
+    </div>
+
+    <div id="howToPlayModal" class="css-modal">
+      <div class="css-modal-content">
+        <a href="#" class="css-modal-close">Close</a>
+        <h2 class="css-modal-heading" data-i18n="howToPlayTitle">How to Play</h2>
+        <ol class="howto-list">
+          <li data-i18n="howto1">Pick a grid size above the board — bigger grids mean more pairs.</li>
+          <li data-i18n="howto2">Click any card to flip it face up.</li>
+          <li data-i18n="howto3">Click a second card. If the two match, they stay flipped.</li>
+          <li data-i18n="howto4">If they don't match, both flip back after a moment.</li>
+          <li data-i18n="howto5">Keep going until every pair is matched.</li>
+          <li data-i18n="howto6">When the board is complete, a summary shows your time and wrong attempts.</li>
+        </ol>
+      </div>
+    </div>
+
+    <audio id="backgroundMusic" src="game-over-classic-206486.mp3" loop="true"></audio>
+    <audio id="gameOverSound" src="game-over-classic-206486.mp3"></audio>
+    <audio id="clickSound" src="page-flip-47177.mp3"></audio>
+    <audio id="matchSound" src="winner-game-sound-404167.mp3"></audio>
+    <audio id="wrongSound" src="win.mp3"></audio>
+
+    <script src="script.js" defer type="module"></script>
+    <script src="js/enhancements.js" defer type="module"></script>
+  </body>
+</html> 
+
+
+
+
+
+
+
+  
+
+
+
+
