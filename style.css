@@ -1285,3 +1285,134 @@ body.cardshape-pill .card { border-radius: 999px; }
 .card.change::before {
   display: none;
 }
+
+
+
+
+
+/* ================= MOBILE RESPONSIVE FIX ================= */
+
+@media screen and (max-width: 600px) {
+
+  html {
+    height: auto;
+    min-height: 100%;
+    overflow-x: clip;
+    overflow-y: auto;
+  }
+
+  body {
+    height: auto;
+    min-height: 100svh;
+    overflow-x: clip;
+    overflow-y: auto;
+  }
+
+  .app-shell {
+    height: auto;
+    min-height: 100svh;
+    overflow: visible;
+  }
+
+  /* Navbar */
+  .navbar {
+    width: 100%;
+    padding: 1rem;
+    gap: 1rem;
+  }
+
+  .nav-links,
+  .nav-actions {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .nav-links {
+    overflow-x: auto;
+  }
+
+  /* Main layout */
+  .layout,
+  .layout.panels-collapsed {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    height: auto;
+    min-height: auto;
+    overflow: visible;
+    padding: 1rem;
+    gap: 1.2rem;
+  }
+
+  .side-panel,
+  .board-panel {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    overflow: visible;
+  }
+
+  .side-panel {
+    padding: 1.2rem;
+  }
+
+  .container {
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    gap: 1.2rem;
+  }
+
+  /* Game board */
+  .playground {
+    width: min(100%, 85vw);
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    padding: 8px;
+    gap: 8px;
+    margin: 0 auto;
+  }
+
+  .card {
+    min-width: 0;
+    min-height: 0;
+  }
+
+  /* Timer and New Game */
+  .features {
+    width: 100%;
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.2rem;
+  }
+
+  .features .restart-btn {
+    margin: 0;
+    max-width: 100%;
+  }
+
+  /* Settings */
+  .select-cells-number,
+  .deco-select,
+  .deco-range {
+    max-width: 100%;
+  }
+
+  /* Dialogs */
+  .modal-content {
+    width: min(90vw, 40rem);
+    max-width: 90vw;
+  }
+
+  .css-modal {
+    padding: 1rem;
+  }
+
+  .css-modal-content {
+    width: 100%;
+    max-width: 100%;
+  }
+}
